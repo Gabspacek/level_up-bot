@@ -1,0 +1,46 @@
+import discord
+import random
+import asyncio
+import time
+
+
+class MyClient(discord.Client):
+    
+    user: discord.ClientUser
+
+    async def on_ready(self):
+        print(f'Logged in as {self.user} (ID: {self.user.id})')
+        print('------')
+
+    async def on_message(self, message):
+        
+        if message.author.id == self.user.id:
+            return
+
+        if message.content.startswith('$olá') or message.content.startswith('$oi'):
+            await message.channel.send('Olá eu sou o level_up, um bot que foi feito para quando quiser jogar jogos rapidos de quiz, adivinhação, entre outros ou simplismente quiser alguém para conversar.')
+
+        elif message.content.startswith('$numero_misterioso'):
+            await message.channel.send('Escolha um número entre 1 e 15')
+
+            def is_correct(m):
+                return m.author == message.author and m.content.isdigit()
+
+            answer = random.randint(1, 15)
+
+            try:
+                guess = await self.wait_for('message', check=is_correct, timeout=5.0)
+            except asyncio.TimeoutError:
+                return await message.channel.send(f'Desculpe, porém você demorou muito, a resposta era {answer}.')
+
+            if int(guess.content) == answer:
+                await message.channel.send('Prabéns! Você acertou!')
+            else:
+                await message.channel.send(f'Opa. Na verdade é {answer}.')
+
+
+intents = discord.Intents.default()
+intents.message_content = True
+
+client = MyClient(intents=intents)
+client.run('token')
